@@ -1,0 +1,111 @@
+version: 2
+
+seeds:
+  - name: foreign_places
+    description: >
+      Places outside Singapore, lower case, with their country. Used only to tag an ad's
+      job_country when the ad clearly says it is based there ("Bangkok based", "based in
+      Dubai"). A place merely mentioned, such as a market covered, does not count.
+    columns:
+      - name: place
+        data_tests: [unique, not_null]
+      - name: country
+        data_tests: [not_null]
+
+  - name: search_terms
+    description: >
+      The 38 search terms the collector uses, each with its system family. A named product
+      (SAP, Salesforce) is a stronger signal of a specific purchase than a category word (ERP,
+      CRM). Microsoft Dynamics spans ERP and CRM; it is filed under ERP, its main use here.
+      Becomes dim_search_term in the star schema.
+    columns:
+      - name: search_term
+        data_tests: [unique, not_null]
+      - name: system_family
+        data_tests: [not_null]
+
+  - name: company_aliases
+    description: >
+      Hand-checked merges that no text rule can make: abbreviations (GovTech), plurals,
+      operating entities. Each row maps a standardised name to the company it belongs to, with
+      the reason. Added only after reading the pair; fuzzy scores alone are never enough.
+    columns:
+      - name: alias_key
+        data_tests: [unique, not_null]
+      - name: company_key
+        data_tests: [not_null]
+      - name: reason
+        data_tests: [not_null]
+
+  - name: job_platforms
+    description: >
+      Hiring software and job aggregators that post other employers' ads under their own
+      name, so the real employer is hidden. Each was confirmed by reading its ads; LinkedIn,
+      for example, was checked and left out because its ads are for its own staff.
+    columns:
+      - name: standard_name
+        data_tests: [unique, not_null]
+
+  - name: ssic_sections
+    description: >
+      Singapore Standard Industrial Classification: the first two digits of an SSIC code give
+      the industry section. role_hint marks divisions that suggest a seller rather than a
+      buyer of systems: 62-63 IT services, 70 consultancy, 78 employment agencies.
+
+  - name: registry_overrides
+    description: >
+      Hand-checked ACRA registrations for brands whose legal name cannot be found by name
+      matching. Each row gives the reason. Checked against the register itself, not memory.
+    columns:
+      - name: company_id
+        data_tests: [unique, not_null]
+      - name: uen
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('bronze_acra_entities')
+                field: uen
+
+  - name: agency_title_codes
+    description: >
+      Careers@Gov agency codes that begin government job titles ("[Lta-Dpo] ..."). When a
+      title starts with one, the code decides the employer, because Adzuna sometimes lists
+      the ad under another agency (CLEANING_QUESTIONS Q71). The raw ads are not changed;
+      stg_job_ads keeps Adzuna's name as listed_company_name.
+    columns:
+      - name: code
+        data_tests: [unique, not_null]
+      - name: company_name
+        data_tests: [not_null]
+
+  - name: seller_hint_corrections
+    description: >
+      Hand corrections to the seller warning where the registered class misdescribes the
+      company (CLEANING_QUESTIONS Q72). An empty seller_hint means no warning. Applies to
+      seller_hint only; the frozen role_hint behind the model comparison is unchanged.
+    columns:
+      - name: company_id
+        data_tests: [unique, not_null]
+      - name: reason
+        data_tests: [not_null]
+
+  - name: acknowledged_incidents
+    description: >
+      Known, explained incidents that tests should no longer warn about. Each needs an
+      explanation, so acknowledging a problem is a recorded decision, not a silencing.
+    columns:
+      - name: incident_date
+        data_tests: [not_null]
+      - name: explanation
+        data_tests: [not_null]
+
+  - name: published_reliability
+    description: >
+      The published sealed-test result in the form users see it (docs/MODEL_COMPARISON.md,
+      22 Oct 2026): of the AI model's 26 leads, 10 confirmed buyers; of 250 keyword ads, 14.
+      Written once by hand; test assert_reliability_matches_published checks it against the
+      labels and predictions, so a typing mistake cannot reach the dashboard.
+    columns:
+      - name: method
+        data_tests: [unique, not_null]

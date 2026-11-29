@@ -1,0 +1,316 @@
+table Postings
+	lineageTag: c6c069a4-7752-4b97-9c02-66d958683951
+
+	measure 'All postings' = ```
+			
+			        COUNTROWS ( Postings )
+			```
+		formatString: 0
+		lineageTag: 1770ea37-afbf-439a-b52e-b37a1b4477af
+
+	measure 'Likely buyer postings' = ```
+			
+			        CALCULATE ( COUNTROWS ( Postings ), Postings[ai_verdict] = "BUYER" )
+			```
+		formatString: 0
+		lineageTag: 4512a2e1-f31a-4e22-ab24-1bcdea67b2f0
+
+	measure 'Likely buyer companies' = ```
+			
+			        CALCULATE ( DISTINCTCOUNT ( Postings[company_key] ), Postings[ai_verdict] = "BUYER" )
+			```
+		formatString: 0
+		lineageTag: e6a17326-0a82-4603-a4cb-99ca2848d291
+
+	measure 'New this week' = ```
+			
+			        VAR FirstWeek = MIN ( Postings[first_posted_week] )
+			        VAR Flagged =
+			            CALCULATETABLE ( VALUES ( Postings[company_key] ), Postings[ai_verdict] = "BUYER" )
+			        VAR FlaggedBefore =
+			            CALCULATETABLE (
+			                VALUES ( Postings[company_key] ),
+			                Postings[ai_verdict] = "BUYER",
+			                REMOVEFILTERS ( Postings[week_label] ),
+			                Postings[first_posted_week] < FirstWeek
+			            )
+			        RETURN
+			            COUNTROWS ( EXCEPT ( Flagged, FlaggedBefore ) ) + 0
+			```
+		formatString: 0
+		lineageTag: c7532119-9665-401e-89d3-af608006f816
+
+	measure 'Waiting for AI' = ```
+			
+			        CALCULATE ( COUNTROWS ( Postings ), Postings[ai_verdict] = "PENDING" ) + 0
+			```
+		formatString: 0
+		lineageTag: ed8e5015-64d2-4e34-b963-cf016a712a81
+
+	measure 'Share flagged' = ```
+			
+			        DIVIDE ( [Likely buyer postings], [All postings] )
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: 224825a4-1366-45c2-bd14-ff111f8cf707
+
+	measure 'Leads title' = ```
+			
+			        VAR SelectedWeek = SELECTEDVALUE ( Postings[first_posted_week] )
+			        VAR CompanyCount = FORMAT ( [Likely buyer companies], "#,0" )
+			        // The newest week is still filling: say how many of its days are in, so 45 companies after
+			        // two days does not read as a fall from last week's 141 (DASHBOARD_PLAN, decision 9)
+			        VAR DaysIn = DATEDIFF ( SelectedWeek, MAX ( 'Status'[data_through] ), DAY ) + 1
+			        RETURN
+			            IF (
+			                ISBLANK ( SelectedWeek ),
+			                CompanyCount & " companies look ready to buy",
+			                IF (
+			                    DaysIn < 7,
+			                    CompanyCount & " companies look ready to buy so far in the week of "
+			                        & FORMAT ( SelectedWeek, "d mmm yyyy" ) & " (" & DaysIn & " of 7 days)",
+			                    CompanyCount & " companies looked ready to buy in the week of " & FORMAT ( SelectedWeek, "d mmm yyyy" )
+			                )
+			            )
+			```
+		lineageTag: 2138eb3d-91ba-40f8-9a08-5bcfdcf5ef34
+
+	measure 'Seller warning' = ```
+			
+			        VAR Evidence = SELECTEDVALUE ( Companies[seller_evidence] )
+			        RETURN
+			            IF (
+			                ISEMPTY ( Postings ),
+			                BLANK (),
+			                IF ( ISBLANK ( Evidence ), "", "⚠ " & Evidence )
+			            )
+			```
+		lineageTag: 9896ede3-1fc4-4a9d-bb1e-906e81a6803b
+
+	measure 'Registry status' = IF ( [Seller warning] = "", "No warning", [Seller warning] )
+		lineageTag: d0997ac5-42e5-4ce1-a61d-7760a2cd4faa
+
+	column posting_id
+		dataType: string
+		lineageTag: 4728f362-b8c4-41e2-a73b-a3b0906ebbe1
+		summarizeBy: none
+		sourceColumn: posting_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column title
+		dataType: string
+		lineageTag: 53b337e0-b9e4-45f0-b68b-517e5b8e78d2
+		summarizeBy: none
+		sourceColumn: title
+
+		annotation SummarizationSetBy = Automatic
+
+	column company_key
+		dataType: string
+		lineageTag: a1efc0bd-b8f0-4852-b277-b5afb47e95b7
+		summarizeBy: none
+		sourceColumn: company_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column company_name
+		dataType: string
+		lineageTag: bae6f6af-3573-4e61-ad85-25865089a062
+		summarizeBy: none
+		sourceColumn: company_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_posted_on
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 119332e9-b06d-4c6b-be85-c608d543ca37
+		summarizeBy: none
+		sourceColumn: first_posted_on
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column last_posted_on
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 1bbd2c85-341c-4b74-9c09-80791fe654e3
+		summarizeBy: none
+		sourceColumn: last_posted_on
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ads_in_posting
+		dataType: int64
+		formatString: 0
+		lineageTag: bb6999c7-50a9-4185-9c8e-f0fb90bc955b
+		summarizeBy: sum
+		sourceColumn: ads_in_posting
+
+		annotation SummarizationSetBy = Automatic
+
+	column system_families
+		dataType: string
+		lineageTag: 343730a1-9052-40d5-9d8d-b3e88ecb159e
+		summarizeBy: none
+		sourceColumn: system_families
+
+		annotation SummarizationSetBy = Automatic
+
+	column seniority_band
+		dataType: string
+		lineageTag: 03660b6f-f1c8-4ba8-b43d-88edcf74889a
+		summarizeBy: none
+		sourceColumn: seniority_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_country
+		dataType: string
+		lineageTag: 2722d318-21fd-41f4-b133-5e5551803980
+		summarizeBy: none
+		sourceColumn: job_country
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_singapore
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 36a1383f-32da-4267-84ce-5b22685ebec0
+		summarizeBy: none
+		sourceColumn: is_singapore
+
+		annotation SummarizationSetBy = Automatic
+
+	column markets_in_title
+		dataType: string
+		lineageTag: aad31d4c-0412-42ef-a0d2-1a0c577e3ec7
+		summarizeBy: none
+		sourceColumn: markets_in_title
+
+		annotation SummarizationSetBy = Automatic
+
+	column ai_verdict
+		dataType: string
+		lineageTag: 77fdaf58-d96e-4a99-a3a4-973f5545f126
+		summarizeBy: none
+		sourceColumn: ai_verdict
+
+		annotation SummarizationSetBy = Automatic
+
+	column ai_reason
+		dataType: string
+		lineageTag: 2ebfc162-d751-4b94-a150-e528f6c9374c
+		summarizeBy: none
+		sourceColumn: ai_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column text_model_score
+		dataType: double
+		lineageTag: 7ee1f01f-c4fc-4b7a-a395-3e63f93aeaac
+		summarizeBy: sum
+		sourceColumn: text_model_score
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ad_url
+		dataType: string
+		lineageTag: 5af7b441-afb1-4168-a71c-1668474f8e93
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: ad_url
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_credit
+		dataType: string
+		lineageTag: 2dc722a3-6670-4ca4-9b0e-68bfb84c0291
+		summarizeBy: none
+		sourceColumn: source_credit
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_posted_week
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 84a77e9b-7682-4468-a0b8-04f7760f7339
+		summarizeBy: none
+		sourceColumn: first_posted_week
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column days_since_last_posted
+		dataType: int64
+		formatString: 0
+		lineageTag: f0231e5d-2bf9-49ab-a52a-825acc14faea
+		summarizeBy: sum
+		sourceColumn: days_since_last_posted
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_advertised
+		dataType: int64
+		formatString: 0
+		lineageTag: 075cc49a-18be-4edf-af7e-563a7d3c7353
+		summarizeBy: sum
+		sourceColumn: days_advertised
+
+		annotation SummarizationSetBy = Automatic
+
+	column hiring_for
+		dataType: string
+		lineageTag: b29f9c64-3473-404f-b4a0-b6974379ef90
+		summarizeBy: none
+		sourceColumn: hiring_for
+
+		annotation SummarizationSetBy = Automatic
+
+	column posted_ago
+		dataType: string
+		lineageTag: d735de14-0f50-4293-8570-8ff18bb7ff24
+		summarizeBy: none
+		sourceColumn: posted_ago
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_rank_in_week
+		dataType: int64
+		formatString: 0
+		lineageTag: 201e02b0-422e-4f2e-8f4c-3a6da9deb2b4
+		summarizeBy: none
+		sourceColumn: lead_rank_in_week
+
+		annotation SummarizationSetBy = User
+
+	column week_label
+		dataType: string
+		lineageTag: cbbbfe96-1c2c-4ea4-8ef4-d073a96a8e90
+		summarizeBy: none
+		sourceColumn: week_label
+		sortByColumn: first_posted_week
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Postings = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Web.Contents(DataUrl, [RelativePath = "postings.parquet"]))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

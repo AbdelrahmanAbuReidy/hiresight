@@ -1,0 +1,10 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# The data files Power BI refreshes from: public by necessity (Power BI's cloud reads them
+# without signing in), but kept out of search engines and re-read at least hourly
+/data/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: public, max-age=600

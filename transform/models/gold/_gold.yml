@@ -1,0 +1,121 @@
+version: 2
+
+# The gold layer: a star schema for analysis and the dashboard.
+# Every fact's foreign keys are tested against their dimension, so no join can drop rows.
+
+models:
+  - name: dim_company
+    description: >
+      One row per real company, plus the unknown member 'unknown' ("Not in job ads") that
+      facts point to when the company never posted an ad. Key is our entity-resolution id.
+    columns:
+      - name: company_key
+        data_tests: [unique, not_null]
+      - name: company_name
+        data_tests: [not_null]
+
+  - name: dim_date
+    description: One row per calendar day, April 2021 to today, with week, month and government financial year.
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+  - name: dim_search_term
+    description: One row per collector search term, with its system family.
+    columns:
+      - name: search_term
+        data_tests: [unique, not_null]
+
+  - name: fact_job_ad
+    description: >
+      Grain: one row per unique job ad. Real demand is count(distinct posting_id), since
+      reposts share a posting. Search terms are reached through bridge_job_ad_term.
+    columns:
+      - name: ad_id
+        data_tests: [unique, not_null]
+      - name: posting_id
+        data_tests: [not_null]
+      - name: company_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_company'), field: company_key}
+      - name: posted_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: redirect_url
+        description: Link to the original ad, required by Adzuna's terms wherever an ad is shown.
+        data_tests: [not_null]
+
+  - name: bridge_job_ad_term
+    description: >
+      Grain: one row per ad and search term. Joining through it repeats an ad once per term,
+      so counts across it must be distinct.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "ad_id || '|' || search_term"
+    columns:
+      - name: ad_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fact_job_ad'), field: ad_id}
+      - name: search_term
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_search_term'), field: search_term}
+
+  - name: fact_label
+    description: >
+      Grain: one row per ad, labeller and set. Keep label kinds apart; weight estimates by
+      sampling_weight.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "ad_id || '|' || labeller || '|' || label_set || '|' || label_round"
+    columns:
+      - name: ad_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('fact_job_ad'), field: ad_id}
+      - name: search_term
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_search_term'), field: search_term}
+
+  - name: fact_tender_award
+    description: >
+      Grain: one row per tender and supplier (a tender split among suppliers has several
+      rows). Count tenders with count(distinct tender_no). dim_company plays two roles:
+      buyer and supplier.
+    columns:
+      - name: award_key
+        data_tests: [unique, not_null]
+      - name: award_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: buyer_company_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_company'), field: company_key}
+      - name: supplier_company_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_company'), field: company_key}
+
+  - name: mart_market_weekly
+    description: >
+      Weekly demand by system family, Singapore ads only: ads, postings, hiring companies,
+      and postings excluding known sellers and hidden employers.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "cast(week_start as varchar) || '|' || system_family"

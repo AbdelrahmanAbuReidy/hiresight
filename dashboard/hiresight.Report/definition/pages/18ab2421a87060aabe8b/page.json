@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "18ab2421a87060aabe8b",
+  "displayName": "This week's leads",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

@@ -1,0 +1,22 @@
+version: 2
+
+# The raw layer: gzipped API responses in data/raw/YYYY/MM/DD/, one file per search term.
+# dbt never writes here. DuckDB reads the files directly.
+
+sources:
+  - name: adzuna
+    description: Raw Adzuna Singapore API responses saved by collector/collect.py.
+    tables:
+      - name: raw_files
+        description: One row per saved file, that is, one search term on one collection day.
+        config:
+          meta:
+            # Reads every raw file. maximum_depth = 1 means DuckDB only guesses the top-level
+            # fields and leaves nested values as JSON text; the ad structure is declared in
+            # bronze_raw_files instead. Letting DuckDB guess the full nested structure across
+            # hundreds of files ran out of memory (BUILD_LOG step 9).
+            external_location: "read_json('data/raw/*/*/*/*.json.gz', filename = true, maximum_depth = 1)"
+          loaded_at_field: "cast(fetched_at ->> '$' as timestamptz)"
+          freshness:                     # dbt source freshness: is the collector still running?
+            warn_after: {count: 30, period: hour}
+            error_after: {count: 3, period: day}

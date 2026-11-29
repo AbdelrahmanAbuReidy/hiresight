@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: buyer_predictions
+    description: >
+      Rungs 2 and 3 in daily use, for every keyword-matched ad: the text model's score
+      (every ad) and the AI's verdict and reason (one ad per posting, once the AI reaches it).
+    columns:
+      - name: ad_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('fact_job_ad'), field: ad_id}
+      - name: text_score
+        data_tests: [not_null]
+      - name: ai_label
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['BUYER', 'NOT_BUYER', 'UNSURE']
+
+
+  - name: rule_predictions
+    description: >
+      Rungs 0 and 1 of the modelling ladder, for every keyword-matched ad. Designs frozen in
+      docs/MODELLING_PLAN.md before scoring; nothing learned from labels.
+    columns:
+      - name: ad_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('fact_job_ad'), field: ad_id}
+      - name: rung1_reason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['registry: recruitment agency', 'registry: it vendor', 'registry: consultancy',
+                         'registry: government IT supplier', 'hidden employer', 'staffing name', 'for a client']

@@ -1,0 +1,409 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "postings.lead_rank_in_week": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Postings",
+			          "ConceptualProperty": "lead_rank_in_week"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "#": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "postings.title": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Postings",
+			          "ConceptualProperty": "title"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Role": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "postings.system_families": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Postings",
+			          "ConceptualProperty": "system_families"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Systems": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "postings.ai_reason": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Postings",
+			          "ConceptualProperty": "ai_reason"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Why a likely buyer": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Why": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "postings.seller_warning": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Postings",
+			          "ConceptualProperty": "Seller warning"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Registry": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "postings.posted_ago": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Postings",
+			          "ConceptualProperty": "posted_ago"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Posted": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "postings.hiring_for": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Postings",
+			          "ConceptualProperty": "hiring_for"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Hiring for": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "postings.ad_url": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Postings",
+			          "ConceptualProperty": "ad_url"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Ad": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "postings.first_posted_on": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Postings",
+			          "ConceptualProperty": "first_posted_on"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "First posted": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "postings.ai_verdict": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Postings",
+			          "ConceptualProperty": "ai_verdict"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "AI verdict": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "companies.company_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Companies",
+			          "ConceptualProperty": "company_name"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Company": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Agency": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "companies.industry": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Companies",
+			          "ConceptualProperty": "industry"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Industry": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "companies.ai_buyer_postings": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Companies",
+			          "ConceptualProperty": "ai_buyer_postings"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Likely buyer postings": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "companies.gov_it_awards_bought": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Companies",
+			          "ConceptualProperty": "gov_it_awards_bought"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "IT awards bought": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "companies.last_gov_it_award_bought": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Companies",
+			          "ConceptualProperty": "last_gov_it_award_bought"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Last award": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "companies.seller_evidence": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Companies",
+			          "ConceptualProperty": "seller_evidence"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Registry says": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "companies.signal_postings_last_30_days": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Companies",
+			          "ConceptualProperty": "signal_postings_last_30_days"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "System postings, last 30 days": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "companies.system_families": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Companies",
+			          "ConceptualProperty": "system_families"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Systems": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

@@ -1,0 +1,192 @@
+table Companies
+	lineageTag: 3d4c5183-9c4f-4728-8a27-f2dcb4f78d74
+
+	column company_key
+		dataType: string
+		lineageTag: e75b6354-5fbd-46d8-99d6-b7634d31f992
+		summarizeBy: none
+		sourceColumn: company_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column company_name
+		dataType: string
+		lineageTag: 1aa71ed4-a715-4816-a5d8-ae14376ce50b
+		summarizeBy: none
+		sourceColumn: company_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column industry
+		dataType: string
+		lineageTag: f0cc8389-a8d2-4edf-a071-3848b5a37043
+		summarizeBy: none
+		sourceColumn: industry
+
+		annotation SummarizationSetBy = Automatic
+
+	column company_type
+		dataType: string
+		lineageTag: 1ad8518b-c493-421a-977d-3eed324f2694
+		summarizeBy: none
+		sourceColumn: company_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column years_registered
+		dataType: int64
+		formatString: 0
+		lineageTag: 5dd87162-936f-432d-b153-9a988c2f2260
+		summarizeBy: sum
+		sourceColumn: years_registered
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_registry_matched
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 117673b8-b2c9-4128-9318-b9aff8135325
+		summarizeBy: none
+		sourceColumn: is_registry_matched
+
+		annotation SummarizationSetBy = Automatic
+
+	column signal_postings
+		dataType: int64
+		formatString: 0
+		lineageTag: 572f3492-0f13-43b6-b219-a53a5cfdf1a6
+		summarizeBy: sum
+		sourceColumn: signal_postings
+
+		annotation SummarizationSetBy = Automatic
+
+	column signal_postings_last_30_days
+		dataType: int64
+		formatString: 0
+		lineageTag: f9263e77-599a-4a7e-8f95-aa64113f86de
+		summarizeBy: sum
+		sourceColumn: signal_postings_last_30_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column postings_manager_or_above
+		dataType: int64
+		formatString: 0
+		lineageTag: a451512b-3497-4924-a8dd-e06b0cb89179
+		summarizeBy: sum
+		sourceColumn: postings_manager_or_above
+
+		annotation SummarizationSetBy = Automatic
+
+	column ai_buyer_postings
+		dataType: int64
+		formatString: 0
+		lineageTag: 18a600f1-a06d-4b69-b291-97298c79d543
+		summarizeBy: sum
+		sourceColumn: ai_buyer_postings
+
+		annotation SummarizationSetBy = Automatic
+
+	column ai_buyer_postings_last_30_days
+		dataType: int64
+		formatString: 0
+		lineageTag: b0538436-a346-46c9-8302-67dba2045132
+		summarizeBy: sum
+		sourceColumn: ai_buyer_postings_last_30_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column latest_posting_on
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: fd0f64d2-75cb-469e-a6f7-bc08dd418605
+		summarizeBy: none
+		sourceColumn: latest_posting_on
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column system_families
+		dataType: string
+		lineageTag: f458b9c2-35bf-43f2-9408-a3e31901b482
+		summarizeBy: none
+		sourceColumn: system_families
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_government_buyer
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c8ae3226-a93d-494d-b24e-743b8e8dcc16
+		summarizeBy: none
+		sourceColumn: is_government_buyer
+
+		annotation SummarizationSetBy = Automatic
+
+	column gov_it_awards_bought
+		dataType: int64
+		formatString: 0
+		lineageTag: 6708b568-8ad6-42e6-aa5c-20c746abf45f
+		summarizeBy: sum
+		sourceColumn: gov_it_awards_bought
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_gov_it_award_bought
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: fc7251b4-7aaa-4c20-bc17-188bad9e0e1f
+		summarizeBy: none
+		sourceColumn: last_gov_it_award_bought
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column sells_it_to_government
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 97a982ee-6450-47fe-85d0-54703845b316
+		summarizeBy: none
+		sourceColumn: sells_it_to_government
+
+		annotation SummarizationSetBy = Automatic
+
+	column gov_it_awards_won
+		dataType: int64
+		formatString: 0
+		lineageTag: 230ea781-9b1d-43fc-af2a-54ba0c961e1a
+		summarizeBy: sum
+		sourceColumn: gov_it_awards_won
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_evidence
+		dataType: string
+		lineageTag: 93a37a92-4306-482f-84b7-57b1d72fee92
+		summarizeBy: none
+		sourceColumn: seller_evidence
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_credit
+		dataType: string
+		lineageTag: 66da8ef5-b2fe-431b-9482-6a2709077f4e
+		summarizeBy: none
+		sourceColumn: source_credit
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Companies = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Web.Contents(DataUrl, [RelativePath = "companies.parquet"]))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

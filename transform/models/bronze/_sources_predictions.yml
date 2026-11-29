@@ -1,0 +1,32 @@
+version: 2
+
+# Buyer predictions written by pipeline/predict.py after each collection, with the models
+# frozen in Modelling and tested once on the sealed set (M5). Append-only and committed, so
+# no ad is ever scored, or paid for, twice. Read as text here and typed in buyer_predictions.
+
+sources:
+  - name: predictions
+    description: Daily outputs of the frozen models; never edited by dbt.
+    tables:
+      - name: text_scores
+        description: >
+          Rung 2, the own text model frozen in M3 (pipeline/models/text_model_v1.joblib): a
+          probability of being a buyer for every keyword-matched ad.
+        config:
+          meta:
+            external_location: "read_csv('data/predictions/text_model_v1.csv', header = true, all_varchar = true)"
+        columns:
+          - name: ad_id
+            data_tests: [unique, not_null]
+
+      - name: ai_labels
+        description: >
+          Rung 3, AI set-up A (Qwen3 30B on Cloudflare Workers AI, thinking off) with prompt
+          version 1: BUYER, NOT_BUYER or UNSURE and a one-line reason, for one ad per posting.
+          The first 550 records are the training and test answers scored in M4 and M5.
+        config:
+          meta:
+            external_location: "read_json('data/predictions/ai_setup_a_v1.jsonl', format = 'newline_delimited')"
+        columns:
+          - name: ad_id
+            data_tests: [unique, not_null]

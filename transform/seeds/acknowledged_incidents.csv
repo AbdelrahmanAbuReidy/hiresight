@@ -1,0 +1,2 @@
+incident_date,kind,explanation
+2026-10-06,collection_gap,"GitHub shut the runner down mid-job (exit 143). No ads lost: the next run's two-day window collected them (BUILD_LOG step 7)."

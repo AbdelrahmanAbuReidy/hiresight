@@ -1,0 +1,10 @@
+# Where dbt connects. DuckDB is a single file, so the "connection" is just a path.
+# The path is relative to where dbt is run from, which is always the repository root.
+
+buyer_radar:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: transform/warehouse.duckdb   # built from scratch on every run, never committed
+      threads: 4                         # models with no dependency on each other run in parallel

@@ -1,0 +1,39 @@
+search_term,system_family,is_named_product
+erp,ERP,false
+sap,ERP,true
+s4hana,ERP,true
+netsuite,ERP,true
+odoo,ERP,true
+oracle_erp,ERP,true
+oracle_fusion,ERP,true
+dynamics_365,ERP,true
+ms_dynamics,ERP,true
+business_central,ERP,true
+crm,CRM,false
+salesforce,CRM,true
+hubspot,CRM,true
+hris,HR and Payroll,false
+workday,HR and Payroll,true
+successfactors,HR and Payroll,true
+payroll_system,HR and Payroll,false
+ariba,Procurement,true
+coupa,Procurement,true
+procurement_system,Procurement,false
+wms,Supply Chain,false
+warehouse_management,Supply Chain,false
+invoicenow,E-invoicing,false
+peppol,E-invoicing,false
+e_invoicing,E-invoicing,false
+servicenow,IT Service Management,true
+data_platform,Data and Analytics,false
+data_warehouse,Data and Analytics,false
+snowflake,Data and Analytics,true
+rpa,Automation,false
+power_automate,Automation,true
+power_platform,Automation,true
+pos_system,Commerce,false
+ecommerce_platform,Commerce,false
+cloud_migration,Cloud,false
+digital_transformation,General Transformation,false
+digitalisation,General Transformation,false
+system_implementation,General Transformation,false

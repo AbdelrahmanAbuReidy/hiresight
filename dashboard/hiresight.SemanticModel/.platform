@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "hiresight"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7da64a87-714f-4e30-ab5e-6eae87dca993"
+  }
+}

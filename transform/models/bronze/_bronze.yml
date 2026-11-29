@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: bronze_raw_files
+    description: One row per raw file, with its collection date and search term.
+    columns:
+      - name: source_file
+        data_tests: [unique, not_null]
+      - name: collection_date
+        data_tests: [not_null]
+      - name: search_term
+        data_tests: [not_null]
+      - name: fetched_at
+        data_tests: [not_null]
+
+  - name: bronze_ads
+    description: >
+      One row per ad per raw file. ad_id is deliberately not unique here: the two-day
+      collection window returns the same ad on consecutive days. Deduplication is in silver.
+    columns:
+      - name: ad_id
+        data_tests: [not_null]
+      - name: title
+        data_tests: [not_null]
+      - name: company_name
+        data_tests: [not_null]
+      - name: created_raw
+        data_tests: [not_null]

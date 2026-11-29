@@ -1,0 +1,34 @@
+# Credentials: never committed
+.adzuna.env
+.cloudflare.env
+.mcp.json
+*.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# dbt and DuckDB build outputs, always rebuilt from the raw data
+transform/target/
+transform/dbt_packages/
+transform/logs/
+logs/
+*.duckdb
+*.duckdb.wal
+transform/.user.yml
+
+# Data: raw ads, external downloads, predictions and the data product stay out of the repository
+data/raw/
+data/external/*.csv.gz
+data/predictions/
+data/product/
+analysis/output/
+
+# Power BI files that embed data, and the project's cache folders
+*.pbix
+*.pbit
+**/.pbi/
+
+# The assembled website
+build/

@@ -1,0 +1,110 @@
+version: 2
+
+# The data product: the only tables ever exported for the website and dashboard.
+# Minimal on purpose; assert_product_is_safe guards what may and may not be in it.
+
+models:
+  - name: product_postings
+    description: >
+      One row per keyword-matched posting from a named employer: title, company, dates,
+      system families, seniority, country, the buyer verdict, and the link to the original
+      Adzuna ad with credit. No descriptions, no salary.
+    columns:
+      - name: posting_id
+        data_tests: [unique, not_null]
+      - name: ai_verdict
+        description: >
+          The AI model's verdict (set-up A, prompt version 1; 38.5% precision and 71% recall on
+          the sealed test set), or PENDING until the AI reaches the posting.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['BUYER', 'NOT_BUYER', 'UNSURE', 'PENDING']
+      - name: text_model_score
+        description: The own text model's probability of a buyer, for ranking; every posting has one.
+        data_tests: [not_null]
+      - name: first_posted_week
+        description: Monday of the week the posting first appeared (Singapore time); every page filters on it.
+        data_tests: [not_null]
+      - name: days_since_last_posted
+        description: >
+          Days between the latest ad and the day of the build (Singapore date). Shown as
+          "Posted 3 days ago"; whether an ad has closed cannot be known (CLEANING_QUESTIONS Q24).
+      - name: days_advertised
+        description: Days between the posting's first and latest ad.
+      - name: hiring_for
+        description: How often and how long the role has been advertised, for example "posted 3 times over 5 weeks".
+        data_tests: [not_null]
+      - name: ad_url
+        data_tests: [not_null]
+      - name: posted_ago
+        description: '"today", "yesterday" or "N days ago", from days_since_last_posted; shown as "Posted".'
+        data_tests: [not_null]
+      - name: lead_rank_in_week
+        description: >
+          Place in the week's lead list, the list measured in Evaluation E2: AI buyers, one
+          posting per company (highest text model score), ranked by that score. Empty for
+          every other posting. The dashboard's lead table shows ranks 1 upwards.
+      - name: week_label
+        description: >
+          The week slicer's label: "Latest week" for the newest first_posted_week, otherwise
+          the week's Monday as "19 Oct 2026". One label per week, so Power BI can sort it by
+          first_posted_week, and the dashboard opens on the newest week as data arrives.
+        data_tests: [not_null]
+
+  - name: product_companies
+    description: >
+      One row per named company with keyword-matched postings: industry, hiring counts,
+      government buying and selling, and any registry evidence that it is a seller.
+    columns:
+      - name: company_key
+        data_tests: [unique, not_null]
+
+  - name: product_signal_funnel
+    description: >
+      The "About this data" funnel by week: keyword postings, from named employers, without
+      seller evidence, and of those the AI's likely buyers and the postings it has not read yet.
+    columns:
+      - name: week_starting
+        data_tests: [unique, not_null]
+
+  - name: product_reliability
+    description: >
+      How far the leads can be trusted: the published sealed-test figures for the AI model and
+      for keyword search, from seed published_reliability. Never recomputed here.
+    columns:
+      - name: method
+        data_tests: [unique, not_null]
+
+  - name: product_market_weekly
+    description: Weekly demand by system family, Singapore ads only. Counts only.
+
+  - name: product_posting_systems
+    description: >
+      Bridge: one row per posting and system family it names, so the dashboard can filter
+      every page by system family while counting each posting once. No duplicate pairs
+      (checked in assert_dashboard_fields_valid).
+    columns:
+      - name: posting_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('product_postings')
+                field: posting_id
+      - name: system_family
+        data_tests: [not_null]
+
+  - name: product_status
+    description: One row, how fresh the data is, for the "last refreshed" line, with the credits.
+    columns:
+      - name: data_through
+        data_tests: [not_null]
+
+  - name: product_funnel_steps
+    description: The funnel of product_signal_funnel in long form, one row per week and step, for a funnel chart.
+    columns:
+      - name: step
+        data_tests: [not_null]
+

@@ -1,0 +1,27 @@
+# The dbt project: turns raw Adzuna files into clean tables and a star schema.
+# Run from the repository root:  dbt build --project-dir transform --profiles-dir transform
+
+name: buyer_radar
+version: "0.1.0"
+profile: buyer_radar          # which connection in profiles.yml to use
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+analysis-paths: ["analyses"]   # business questions: compiled by dbt, run on demand         # small hand-made lookup tables, loaded by dbt seed
+target-path: "target"         # compiled SQL and docs, git-ignored
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  buyer_radar:
+    bronze:
+      +materialized: view     # bronze is a window onto the raw files, stores nothing
+    silver:
+      +materialized: table    # cleaned data, stored for speed
+    gold:
+      +materialized: table    # the star schema
+    product:
+      +materialized: table    # the data product: exported to Parquet, the only thing ever published
+    modelling:
+      +materialized: table    # buyer predictions from each rung of the modelling ladder

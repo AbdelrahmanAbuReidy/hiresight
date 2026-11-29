@@ -1,0 +1,7 @@
+expression DataUrl = "https://hiresight.pages.dev/data/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 9087f0cf-04c7-4b51-855b-d9cb47e8e9c7
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

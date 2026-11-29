@@ -1,0 +1,560 @@
+/* Hiresight: Microsoft Fluent 2, the design language of Power BI itself, so the embedded
+   report pages and the website read as one product (docs/DASHBOARD_PLAN.md, decision 4). */
+
+:root {
+  --ink: #242424;
+  --ink-2: #424242;
+  --ink-muted: #616161;
+  --accent: #0f6cbd;
+  --accent-hover: #115ea3;
+  --accent-pressed: #0c3b5e;
+  --accent-tint: #ebf3fc;
+  --canvas: #fafafa;
+  --nav: #f0f0f0;
+  --nav-hover: #e6e6e6;
+  --nav-pressed: #dbdbdb;
+  --surface: #ffffff;
+  --stroke: #e0e0e0;
+  --stroke-strong: #bdbdbd;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 0 2px rgb(0 0 0 / 0.08);
+  --shadow-tip: 0 4px 8px rgb(0 0 0 / 0.14), 0 0 2px rgb(0 0 0 / 0.12);
+  --focus: #000000;
+
+  /* System fonts only: Segoe UI on Windows (as in Power BI), San Francisco on Apple */
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif;
+  --radius: 8px;
+  --sidebar-open: 248px;
+  --sidebar-rail: 64px;
+  --sidebar: var(--sidebar-open);
+  --gutter: 32px;
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);    /* ease-out-quart */
+
+  /* Layers, lowest first */
+  --z-sticky: 10;
+  --z-tip: 20;
+  --z-overlay: 40;
+  --z-skip: 50;
+
+  /* Power BI pages are 1280 by 720. Under the page, Publish to web draws a zoom row and
+     Microsoft's page bar (about 60px). The frame is made taller than the page so both have
+     room, and its window is cut just above them, so only the page shows */
+  --report-ratio: 0.5625;
+  --report-chrome: 72px;
+  --report-trim: 4px;
+  /* Power BI's page colour (dashboard theme): Power BI leaves a scrollbar-wide gap at the
+     right on some systems, and in this colour the gap disappears into the page */
+  --report-canvas: #fafafa;
+
+  color-scheme: light;
+}
+
+.nav-collapsed { --sidebar: var(--sidebar-rail); }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 0.875rem;          /* 14px, Fluent's body size; 16px on phones */
+  line-height: 1.43;
+}
+
+a { color: var(--accent); text-underline-offset: 2px; }
+a:hover { color: var(--accent-hover); }
+a:active { color: var(--accent-pressed); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+button { font: inherit; color: inherit; }
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: 8px;
+  inset-block-start: -48px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-radius: 4px;
+  box-shadow: var(--shadow);
+  z-index: var(--z-skip);
+}
+.skip:focus { inset-block-start: 8px; }
+
+/* Fluent subtle button: no fill until hovered */
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+.icon-button:hover { background: var(--nav-hover); color: var(--ink); }
+.icon-button:active { background: var(--nav-pressed); }
+
+/* --- Layout -------------------------------------------------------------------------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  background: var(--nav);
+  overflow: hidden;
+  z-index: var(--z-sticky);      /* above the report, so rail tooltips show over it */
+}
+
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 36px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: var(--accent);           /* the Hiresight mark, assets/logo.svg */
+}
+.brand-name { font-size: 1.25rem; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+
+.tagline {
+  margin: 0 0 20px;
+  padding: 0 8px 0 40px;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.33;
+}
+
+/* Fluent nav: the current page gets a white fill and a short blue selection pill */
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+.nav a:hover { background: var(--nav-hover); color: var(--ink); }
+.nav a:active { background: var(--nav-pressed); }
+.nav a[aria-current="page"] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+.nav a[aria-current="page"] .icon { color: var(--accent); }
+.nav a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.label-short { display: none; }
+
+.sidebar-foot {
+  margin-top: auto;
+  padding: 16px 8px 0;
+  border-top: 1px solid var(--stroke);
+}
+.adzuna { font-weight: 600; }
+.freshness { margin: 6px 0 0; color: var(--ink-muted); font-size: 0.75rem; line-height: 1.33; }
+
+.main {
+  min-width: 0;
+  padding: 28px var(--gutter) 40px;
+}
+
+/* --- Collapsed sidebar: a rail of icons ---------------------------------------------------
+   The layout changes in one step (animating the width would make Power BI redraw the report
+   on every frame); only the labels fade back in when it reopens */
+
+.nav-collapsed .sidebar { padding-inline: 12px; }
+.nav-collapsed .sidebar-top { flex-direction: column; align-items: center; gap: 12px; }
+.nav-collapsed .brand { padding: 0; }
+.nav-collapsed .brand-name,
+.nav-collapsed .tagline,
+.nav-collapsed .nav-label,
+.nav-collapsed .sidebar-foot { display: none; }
+.nav-collapsed .nav { margin-top: 20px; }
+.nav-collapsed .nav a { justify-content: center; padding: 10px; }
+.nav-collapsed .nav-toggle .icon { transform: scaleX(-1); }
+
+.js:not(.nav-collapsed) .nav-label,
+.js:not(.nav-collapsed) .brand-name,
+.js:not(.nav-collapsed) .tagline { animation: fade-in 200ms var(--ease-out); }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* Rail tooltips: the page's name beside its icon, on hover and on keyboard focus */
+.nav-collapsed .nav a::after {
+  content: attr(data-tip);
+  position: absolute;
+  inset-inline-start: calc(100% + 10px);
+  top: 50%;
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: var(--shadow-tip);
+  color: var(--ink);
+  font-weight: 400;
+  font-size: 0.75rem;
+  opacity: 0;
+  transform: translate(-4px, -50%);
+  transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out);
+  pointer-events: none;
+  z-index: var(--z-tip);
+}
+.nav-collapsed .nav a:hover::after,
+.nav-collapsed .nav a:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
+.nav-collapsed .sidebar { overflow: visible; }
+
+/* --- Views --------------------------------------------------------------------------- */
+
+/* With script, only the current view shows. Report views that are not current stay
+   loaded off screen, so switching back to them is instant */
+.js .view:not(.is-current) {
+  position: absolute;
+  inset-inline-start: -200vw;
+  width: calc(100vw - var(--sidebar) - 2 * var(--gutter));
+  pointer-events: none;
+}
+
+.view + .view { margin-top: 48px; }
+.js .view + .view { margin-top: 0; }
+.js .view-missing:not(.is-current) { display: none; }
+
+.view-head { max-width: 72ch; margin-bottom: 20px; }
+.view-head h1 {
+  margin: 0;
+  font-size: 1.75rem;           /* 28px, Fluent title 2 */
+  line-height: 1.29;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.view-head p { margin: 6px 0 0; color: var(--ink-muted); font-size: 1rem; line-height: 1.5; }
+
+.missing-links { margin: 0; padding-left: 20px; font-size: 1rem; line-height: 2; }
+
+/* --- The embedded report --------------------------------------------------------------- */
+
+.report { max-width: 1440px; }
+
+/* The stage measures the width; the window shows the page and hides Power BI's bar */
+.report-stage { position: relative; container-type: inline-size; }
+
+.report-window {
+  position: relative;
+  height: calc(100cqw * var(--report-ratio) - var(--report-trim));
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--report-canvas);
+  box-shadow: var(--shadow);
+}
+
+.report-frame {
+  display: block;
+  width: 100%;
+  height: calc(100cqw * var(--report-ratio) + var(--report-chrome));
+  border: 0;
+}
+
+/* While loading: the window already has the report's size, so nothing jumps */
+.report-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  background: var(--report-canvas);
+  color: var(--ink-muted);
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms var(--ease-out), visibility 0s linear 200ms;
+}
+.report.is-loading .report-status,
+.report.is-slow .report-status {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 200ms var(--ease-out);
+}
+.report-status p { margin: 0; max-width: 46ch; }
+.report-status strong { color: var(--ink); font-weight: 600; }
+.report-status > div { display: grid; justify-items: center; gap: 12px; }
+.report-status .slow-only { display: none; }
+.report.is-slow .report-status .slow-only { display: grid; }
+.report.is-slow .report-status .loading-only { display: none; }
+
+/* A thin bar moving under the message: something is happening, without a spinner */
+.loading-bar {
+  width: 120px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--stroke);
+}
+.loading-bar::before {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--accent);
+  animation: loading 1.2s var(--ease-out) infinite;
+}
+@keyframes loading { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--stroke-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+.button:hover { background: var(--canvas); border-color: #9e9e9e; color: var(--ink); }
+.button:active { background: var(--nav); }
+.button .icon { width: 16px; height: 16px; }
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 10px;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+}
+.report-actions .text-link { display: inline-flex; align-items: center; gap: 4px; }
+.report-actions .text-link .icon { width: 14px; height: 14px; }
+.rotate-hint { display: none; }
+
+.report-empty {
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  height: calc(100cqw * var(--report-ratio) - var(--report-trim));
+  padding: 32px;
+  border: 1px dashed var(--stroke-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+.report-empty strong { font-size: 1rem; font-weight: 600; }
+.report-empty p { margin: 0; max-width: 52ch; color: var(--ink-muted); }
+
+/* --- Full screen ------------------------------------------------------------------------
+   The report fills the screen inside the site. Where the browser allows it (not on iPhone),
+   the browser's own full screen hides its toolbars too */
+
+.report.is-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-width: none;
+  padding: 8px 16px 16px;
+  background: var(--canvas);
+  animation: fade-in 150ms var(--ease-out);
+}
+.report.is-expanded .report-actions { display: none; }
+.report.is-expanded .report-stage {
+  align-self: center;
+  justify-self: center;
+  /* As wide as fits both ways: the page is 16:9 */
+  width: min(100%, (100vh - 72px) / var(--report-ratio));
+  width: min(100%, (100dvh - 72px) / var(--report-ratio));
+}
+.expanded-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  margin-bottom: 8px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.report.is-expanded .expanded-bar { display: flex; }
+.expanded-bar-end { display: flex; align-items: center; gap: 12px; }
+html.has-overlay { overflow: hidden; }
+
+/* --- About ------------------------------------------------------------------------------ */
+
+.prose { max-width: 70ch; }
+.prose h2 { margin: 28px 0 8px; font-size: 1.25rem; line-height: 1.4; font-weight: 600; }
+.prose p { margin: 0 0 12px; font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
+.view-about .prose:first-of-type h2:first-child { margin-top: 0; }
+.view-about .report { margin: 28px 0 8px; }
+
+/* A real three-step sequence, so it is numbered */
+.steps { margin: 4px 0 16px; padding: 0; list-style: none; counter-reset: step; }
+.steps li {
+  position: relative;
+  margin: 0 0 12px;
+  padding-inline-start: 36px;
+  font-size: 1rem;
+  line-height: 1.5;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 1px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.credits { padding-top: 4px; border-top: 1px solid var(--stroke); margin-top: 28px; }
+.credits p { font-size: 0.875rem; color: var(--ink-2); }
+
+/* --- Phones and narrow windows ---------------------------------------------------------- */
+
+@media (max-width: 820px) {
+  :root { --gutter: 16px; --sidebar: 0px; }
+  .nav-collapsed { --sidebar: 0px; }
+
+  body { font-size: 1rem; }
+
+  .shell { display: block; }
+
+  /* A top bar with the brand, the credit, and the pages as tabs; no collapsing here */
+  .sidebar,
+  .nav-collapsed .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    height: auto;
+    padding: 10px 16px 0;
+    overflow: visible;
+    box-shadow: 0 1px 0 var(--stroke);
+  }
+  .nav-toggle { display: none; }
+  .sidebar-top,
+  .nav-collapsed .sidebar-top { flex-direction: row; justify-content: flex-start; }
+  .brand, .nav-collapsed .brand { padding: 0; }
+  .nav-collapsed .brand-name { display: inline; }
+  .tagline, .nav-collapsed .tagline { display: none; }
+
+  .nav,
+  .nav-collapsed .nav {
+    flex-direction: row;
+    gap: 4px;
+    margin: 6px -16px 0;
+    padding: 0 16px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a,
+  .nav-collapsed .nav a { flex: none; min-height: 44px; padding: 10px 12px; justify-content: flex-start; gap: 8px; }
+  .nav a[aria-current="page"] { box-shadow: none; background: transparent; }
+  .nav a[aria-current="page"]::before {
+    inset-inline-start: 50%;
+    top: auto;
+    bottom: 2px;
+    width: 20px;
+    height: 3px;
+    margin: 0 0 0 -10px;
+  }
+  .nav-collapsed .nav-label { display: inline; }
+  .nav-collapsed .nav a::after { display: none; }
+  .nav .icon { display: none; }
+
+  /* The credit stays visible in the top bar */
+  .sidebar-foot,
+  .nav-collapsed .sidebar-foot {
+    display: block;
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    text-align: right;
+    font-size: 0.875rem;
+  }
+  .freshness { display: none; }
+
+  .main { padding-top: 20px; }
+  .view-head h1 { font-size: 1.5rem; line-height: 1.33; }
+  .rotate-hint { display: inline; }
+  .label-long { display: none; }
+  .label-short { display: inline; }
+  .button { min-height: 44px; }
+  .report.is-expanded { padding: 4px 8px 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

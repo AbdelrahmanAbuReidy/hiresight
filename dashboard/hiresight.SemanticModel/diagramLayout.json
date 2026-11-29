@@ -1,0 +1,113 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 618.38305001469382,
+            "y": -50
+          },
+          "nodeIndex": "Companies",
+          "nodeLineageTag": "3d4c5183-9c4f-4728-8a27-f2dcb4f78d74",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 877.35697536045313,
+            "y": 0
+          },
+          "nodeIndex": "FunnelSteps",
+          "nodeLineageTag": "d39c3589-0d2b-4eab-b9b8-602b856ac2d4",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136.3830500146937,
+            "y": 42.422348979922731
+          },
+          "nodeIndex": "MarketWeekly",
+          "nodeLineageTag": "b4397897-d472-435d-9616-5a21ec90f386",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.20156119318528,
+            "y": -17.155302040154481
+          },
+          "nodeIndex": "Postings",
+          "nodeLineageTag": "c6c069a4-7752-4b97-9c02-66d958683951",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 9.86333426574376,
+            "y": 17.821111898491026
+          },
+          "nodeIndex": "PostingSystems",
+          "nodeLineageTag": "f79d0635-2250-4dba-8eed-fb9144a40ed6",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1420.3830500146937,
+            "y": 42.422348979922731
+          },
+          "nodeIndex": "Reliability",
+          "nodeLineageTag": "03b3c1ba-41f8-4c07-990b-445454e4ecc1",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1704.3830500146937,
+            "y": 66.422348979922731
+          },
+          "nodeIndex": "Status",
+          "nodeLineageTag": "776c5327-5349-4d43-847e-c8e80e84e8b6",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 112.11693641406029,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

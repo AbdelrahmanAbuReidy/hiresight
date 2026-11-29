@@ -1,0 +1,57 @@
+version: 2
+
+# The hand labels from Data Understanding, read where they live in labelling/, so there is
+# only ever one copy. Written by the labelling scripts; never edited by dbt.
+
+sources:
+  - name: labelling
+    description: >
+      Hand labels. Official labels (round final_oct) are Abdelrahman's, given blind: the 300
+      training ads relabelled in October and the 250-ad sealed test set. The September round
+      (draft_sept) was an AI-assisted first draft, kept as history and replaced.
+    tables:
+      - name: sample_key
+        description: >
+          One row per sampled ad: its row number in the labelling files, its ad_id, its
+          stratum (the search term it was sampled from), its sampling weight, and its set
+          (review, 250 ads; holdout, 50 ads labelled blind by two people).
+        config:
+          meta:
+            external_location: "read_csv('labelling/sample_key.csv', header = true, all_varchar = true)"
+
+      - name: review_labels
+        description: September draft review set, history only. Drafted by Claude and reviewed by Abdelrahman; replaced by relabel_labels.
+        config:
+          meta:
+            external_location: "read_csv('labelling/sample_labelled.csv', header = true, all_varchar = true)"
+
+      - name: holdout_labels
+        description: >
+          The blind holdout. Labelled independently by Abdelrahman and by Claude, neither seeing
+          the other's labels; the gold label was decided afterwards, after reading both.
+        config:
+          meta:
+            external_location: "read_csv('labelling/holdout_labelled.csv', header = true, all_varchar = true)"
+
+      - name: relabel_labels
+        description: >
+          Official training labels: the original 300 ads relabelled blind by Abdelrahman in
+          October 2026 (Buyer, Not a buyer, Unsure). Replaced the September draft.
+        config:
+          meta:
+            external_location: "read_csv('labelling/relabel_300_labels.csv', header = true, all_varchar = true)"
+
+      - name: test_key
+        description: >
+          The sealed test set's sampling record. 250 postings, their ad ids, strata and weights.
+        config:
+          meta:
+            external_location: "read_csv('labelling/test_key.csv', header = true, all_varchar = true)"
+
+      - name: test_labels
+        description: >
+          The sealed test set: 250 postings labelled blind by Abdelrahman (Buyer, Not a buyer,
+          Unsure). Used once, for the final comparison of the models; never for building them.
+        config:
+          meta:
+            external_location: "read_csv('labelling/test_labels.csv', header = true, all_varchar = true)"

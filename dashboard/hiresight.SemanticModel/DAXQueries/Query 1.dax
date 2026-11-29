@@ -1,0 +1,85 @@
+// Hiresight: the dashboard's measures (DAX), added in one go through DAX query view.
+// dashboard/BUILD_GUIDE.md, part 3, step D: paste everything below, press Run, then
+// "Update model with changes". Every number is already computed in the warehouse; these
+// only count rows and write the sentences the pages show.
+
+DEFINE
+    // --- Leads (page 1 and 3) -----------------------------------------------------------
+    MEASURE Postings[All postings] =
+        COUNTROWS ( Postings )
+
+    MEASURE Postings[Likely buyer postings] =
+        CALCULATE ( COUNTROWS ( Postings ), Postings[ai_verdict] = "BUYER" )
+
+    MEASURE Postings[Likely buyer companies] =
+        CALCULATE ( DISTINCTCOUNT ( Postings[company_key] ), Postings[ai_verdict] = "BUYER" )
+
+    // Companies flagged in the selected weeks that were never flagged in an earlier week
+    MEASURE Postings[New this week] =
+        VAR FirstWeek = MIN ( Postings[first_posted_week] )
+        VAR Flagged =
+            CALCULATETABLE ( VALUES ( Postings[company_key] ), Postings[ai_verdict] = "BUYER" )
+        VAR FlaggedBefore =
+            CALCULATETABLE (
+                VALUES ( Postings[company_key] ),
+                Postings[ai_verdict] = "BUYER",
+                Postings[first_posted_week] < FirstWeek
+            )
+        RETURN
+            COUNTROWS ( EXCEPT ( Flagged, FlaggedBefore ) ) + 0
+
+    MEASURE Postings[Waiting for AI] =
+        CALCULATE ( COUNTROWS ( Postings ), Postings[ai_verdict] = "PENDING" ) + 0
+
+    MEASURE Postings[Share flagged] =
+        DIVIDE ( [Likely buyer postings], [All postings] )
+
+    // The page 1 title answers the page's question (DASHBOARD_PLAN, rule 2)
+    MEASURE Postings[Leads title] =
+        VAR SelectedWeek = SELECTEDVALUE ( Postings[first_posted_week] )
+        VAR CompanyCount = FORMAT ( [Likely buyer companies], "#,0" )
+        RETURN
+            IF (
+                ISBLANK ( SelectedWeek ),
+                CompanyCount & " companies look ready to buy",
+                CompanyCount & " companies looked ready to buy in the week of " & FORMAT ( SelectedWeek, "d mmm yyyy" )
+            )
+
+    MEASURE Postings[Seller warning] =
+        VAR Evidence = SELECTEDVALUE ( Companies[seller_evidence] )
+        RETURN IF ( NOT ISBLANK ( Evidence ), "⚠ " & Evidence )
+
+    // --- Reliability strip (page 1) and About this data (page 5) -------------------------
+    MEASURE Reliability[Reliability note] =
+        VAR Share = LOOKUPVALUE ( Reliability[confirmed_share], Reliability[method], "AI model" )
+        VAR Times = LOOKUPVALUE ( Reliability[times_keyword_search], Reliability[method], "AI model" )
+        RETURN
+            "About " & ROUND ( Share * 10, 0 ) & " in 10 leads are confirmed buyers, about "
+                & ROUND ( Times, 0 ) & " times better than keyword search. "
+                & "Always open the ad before reaching out. ⚠ = registered recruiter or vendor."
+
+    MEASURE Reliability[Confirmed share] =
+        SUM ( Reliability[confirmed_share] )
+
+    // --- Every page: freshness and credits (DASHBOARD_PLAN, rule 6) ----------------------
+    MEASURE 'Status'[Last refreshed] =
+        "Data through " & FORMAT ( MAX ( 'Status'[data_through] ), "d mmm yyyy" )
+            & ", updated " & MAX ( 'Status'[built_at_sgt] ) & " Singapore time"
+
+    MEASURE 'Status'[Credit line] =
+        MAX ( 'Status'[credits] )
+
+    // --- Market (page 3) and funnel (page 5) ---------------------------------------------
+    MEASURE MarketWeekly[Keyword postings] =
+        SUM ( MarketWeekly[postings] )
+
+    MEASURE FunnelSteps[Funnel postings] =
+        SUM ( FunnelSteps[postings] )
+
+EVALUATE
+    ROW (
+        "Likely buyer companies", [Likely buyer companies],
+        "New this week", [New this week],
+        "Reliability note", [Reliability note],
+        "Last refreshed", [Last refreshed]
+    )

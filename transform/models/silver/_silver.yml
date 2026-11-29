@@ -1,0 +1,194 @@
+version: 2
+
+models:
+  - name: stg_job_ads
+    description: >
+      One clean row per job ad. Deduplicated from bronze_ads, times converted to Singapore,
+      text cleaned, contact details removed, job country tagged. Raw values are not edited;
+      audit flags (had_*, is_truncated, date_moved_by_timezone) record what each rule changed.
+    columns:
+      - name: ad_id
+        description: Adzuna's id for the ad. One row each.
+        data_tests: [unique, not_null]
+      - name: title
+        data_tests: [not_null]
+      - name: company_name
+        data_tests: [not_null]
+      - name: created_sgt
+        description: When the ad was posted, Singapore time.
+        data_tests: [not_null]
+      - name: posted_date
+        description: The posting day in Singapore. Every daily chart groups by this.
+        data_tests: [not_null]
+      - name: job_country
+        description: Singapore unless the ad clearly says it is based elsewhere.
+        data_tests: [not_null]
+      - name: is_singapore
+        description: Market statistics use only these ads. Buyer leads use all ads.
+        data_tests: [not_null]
+
+  - name: bridge_ad_term
+    description: One row per ad and search term that returned it. Excludes the control query.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "ad_id || '|' || search_term"
+    columns:
+      - name: ad_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_job_ads')
+                field: ad_id
+      - name: search_term
+        data_tests: [not_null]
+
+  - name: int_job_postings
+    description: >
+      Groups reposts: the same company and title, within 30 days, with descriptions sharing
+      at least 70% of their words. Every ad keeps its row and gains the posting_id of the first ad.
+    columns:
+      - name: ad_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_job_ads')
+                field: ad_id
+      - name: posting_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_job_ads')
+                field: ad_id
+
+  - name: int_job_ads_enriched
+    description: >
+      Each clean ad with its posting, system families, seniority band, markets named in the
+      title, and recency. Recency replaces a "still live" flag, which the two-day collection
+      window cannot measure.
+    columns:
+      - name: ad_id
+        data_tests: [unique, not_null]
+      - name: posting_id
+        data_tests: [not_null]
+      - name: seniority_band
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Entry', 'Professional', 'Senior', 'Manager', 'Leadership', 'Not stated']
+
+  - name: int_company_aliases
+    description: Every company spelling in the ads, mapped to one company_id (entity resolution).
+    columns:
+      - name: company_name
+        description: The spelling exactly as Adzuna sent it. Each maps to exactly one company.
+        data_tests: [unique, not_null]
+      - name: company_id
+        data_tests: [not_null]
+
+  - name: int_companies
+    description: >
+      One row per real company, with every spelling found. Anonymous posters ("Confidential",
+      "Private Advertiser") share one flagged row and are never treated as a buyer.
+    columns:
+      - name: company_id
+        data_tests: [unique, not_null]
+      - name: company_name
+        data_tests: [not_null]
+
+  - name: int_acra_names
+    description: Name index of the ACRA register, current and former names, cleaned by the shared macro.
+
+  - name: int_company_registry_match
+    description: >
+      Each company (except hidden employers) matched to its ACRA registration by a ladder:
+      exact legal name, then standardised name among live entities. Records the method, the
+      number of tied candidates and a confidence (high, medium, low).
+    columns:
+      - name: company_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_companies')
+                field: company_id
+      - name: uen
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze_acra_entities')
+                field: uen
+      - name: match_method
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['manual_override', 'exact_legal_name', 'standard_name', 'unmatched']
+      - name: match_confidence
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['high', 'medium', 'low']
+
+  - name: int_tender_awards
+    description: GeBIZ awards with the buying agency and the supplier linked to companies in the ads.
+    columns:
+      - name: tender_no
+        data_tests: [not_null]
+      - name: award_date
+        data_tests: [not_null]
+
+  - name: int_company_profile
+    description: >
+      One row per company: hiring from the ads, registration details from ACRA (high and
+      medium confidence matches only), and government buying and selling from GeBIZ.
+    columns:
+      - name: company_id
+        data_tests: [unique, not_null]
+
+  - name: stg_labels
+    description: >
+      Every hand label, one row per ad, labeller, set and round, with the kind of evidence it
+      is and the ad's sampling weight. Official labels are label_round final_oct: Abdelrahman's
+      blind training relabel and sealed test set. draft_sept is the September history.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "ad_id || '|' || labeller || '|' || label_set || '|' || label_round"
+    columns:
+      - name: ad_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_job_ads')
+                field: ad_id
+      - name: label
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['BUYER', 'VENDOR', 'AGENCY', 'NOT_SIGNAL', 'UNCLEAR', 'NOT_BUYER', 'UNSURE']
+      - name: label_kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['independent', 'reviewed', 'adjudicated']
+      - name: sampling_weight
+        data_tests: [not_null]
+      - name: label_round
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['draft_sept', 'final_oct']
+
+  - name: label_agreement
+    description: Cohen's kappa for the September comparisons and for Abdelrahman's September-to-October retest.
+
+  - name: silver_cleaning_log
+    description: Each cleaning step and how many rows it affected, rebuilt with the data.

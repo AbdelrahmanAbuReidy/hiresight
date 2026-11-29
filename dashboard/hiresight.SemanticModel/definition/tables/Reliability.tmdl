@@ -1,0 +1,94 @@
+table Reliability
+	lineageTag: 03b3c1ba-41f8-4c07-990b-445454e4ecc1
+
+	measure 'Reliability note' = ```
+			
+			        VAR Share = LOOKUPVALUE ( Reliability[confirmed_share], Reliability[method], "AI model" )
+			        VAR Times = LOOKUPVALUE ( Reliability[times_keyword_search], Reliability[method], "AI model" )
+			        RETURN
+			            "About " & ROUND ( Share * 10, 0 ) & " in 10 leads are confirmed buyers, about "
+			                & ROUND ( Times, 0 ) & " times better than keyword search. "
+			                & "Always open the ad before reaching out. ⚠ = registered recruiter or vendor."
+			```
+		lineageTag: 2e2ae9d0-9844-4c83-82ce-35b984aafae4
+
+	measure 'Confirmed share' = ```
+			
+			        SUM ( Reliability[confirmed_share] )
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: fd26ff69-8128-4223-a2df-250c8b14a8e8
+
+	column method
+		dataType: string
+		lineageTag: 300f30cc-df26-480e-a355-44cfebb39e09
+		summarizeBy: none
+		sourceColumn: method
+
+		annotation SummarizationSetBy = Automatic
+
+	column leads
+		dataType: int64
+		formatString: 0
+		lineageTag: 0fd8cf02-bfde-4ba9-a3a5-8517506ea12d
+		summarizeBy: sum
+		sourceColumn: leads
+
+		annotation SummarizationSetBy = Automatic
+
+	column confirmed_buyers
+		dataType: int64
+		formatString: 0
+		lineageTag: a91a9692-958b-4670-9908-c3616f4c7c28
+		summarizeBy: sum
+		sourceColumn: confirmed_buyers
+
+		annotation SummarizationSetBy = Automatic
+
+	column confirmed_share
+		dataType: double
+		formatString: 0%;-0%;0%
+		lineageTag: 246b8431-d85e-4f82-92a6-75da30f14cb4
+		summarizeBy: none
+		sourceColumn: confirmed_share
+
+		annotation SummarizationSetBy = User
+
+	column times_keyword_search
+		dataType: double
+		lineageTag: a3bbd9b6-4f1f-4d4d-afb0-65ad1fa724ed
+		summarizeBy: sum
+		sourceColumn: times_keyword_search
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column measured_on
+		dataType: string
+		lineageTag: 91a6f614-7002-438d-9370-f0cbc2a2b067
+		summarizeBy: none
+		sourceColumn: measured_on
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: f213382b-56b2-4222-b255-d50998a769a0
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Reliability = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Web.Contents(DataUrl, [RelativePath = "reliability.parquet"]))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

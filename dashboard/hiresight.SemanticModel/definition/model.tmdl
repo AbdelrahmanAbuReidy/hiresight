@@ -1,0 +1,25 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataUrl","Postings","Companies","PostingSystems","MarketWeekly","FunnelSteps","Reliability","Status"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","DevMode"]
+
+ref table Postings
+ref table Companies
+ref table PostingSystems
+ref table MarketWeekly
+ref table FunnelSteps
+ref table Reliability
+ref table Status
+
+ref cultureInfo en-US
+

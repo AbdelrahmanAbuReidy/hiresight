@@ -1,0 +1,31 @@
+table PostingSystems
+	lineageTag: f79d0635-2250-4dba-8eed-fb9144a40ed6
+
+	column posting_id
+		dataType: string
+		lineageTag: a4f66938-d748-4d5a-8214-f8c40a21a518
+		summarizeBy: none
+		sourceColumn: posting_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column system_family
+		dataType: string
+		lineageTag: 3703732a-e049-4b76-b0ad-81bd5c9f4e60
+		summarizeBy: none
+		sourceColumn: system_family
+
+		annotation SummarizationSetBy = Automatic
+
+	partition PostingSystems = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Web.Contents(DataUrl, [RelativePath = "posting_systems.parquet"]))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

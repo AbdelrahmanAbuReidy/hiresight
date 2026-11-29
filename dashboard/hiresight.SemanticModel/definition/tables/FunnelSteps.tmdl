@@ -1,0 +1,62 @@
+table FunnelSteps
+	lineageTag: d39c3589-0d2b-4eab-b9b8-602b856ac2d4
+
+	measure 'Funnel postings' = ```
+			
+			        SUM ( FunnelSteps[postings] )
+			```
+		formatString: #,0
+		lineageTag: 697daa50-9bad-4a11-a20d-78a09b6f0c3b
+
+	column week_starting
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 7aca95a8-8f3c-450a-8065-f7a60537b18e
+		summarizeBy: none
+		sourceColumn: week_starting
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column step_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 48574dc1-ac53-4c1d-b7b3-9cfae1f858f6
+		summarizeBy: sum
+		sourceColumn: step_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column step
+		dataType: string
+		lineageTag: ae8b89d6-73fb-42a0-b73b-83079d1f2107
+		summarizeBy: none
+		sourceColumn: step
+		sortByColumn: step_order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column postings
+		dataType: int64
+		formatString: 0
+		lineageTag: 5ad5a6d8-ddca-4bcd-8153-3424c1ea9f26
+		summarizeBy: sum
+		sourceColumn: postings
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FunnelSteps = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Web.Contents(DataUrl, [RelativePath = "funnel_steps.parquet"]))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

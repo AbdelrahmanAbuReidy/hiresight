@@ -1,0 +1,73 @@
+table Status
+	lineageTag: 776c5327-5349-4d43-847e-c8e80e84e8b6
+
+	measure 'Last refreshed' = ```
+			
+			        "Data through " & FORMAT ( MAX ( 'Status'[data_through] ), "d mmm yyyy" )
+			            & ", updated " & MAX ( 'Status'[built_at_sgt] ) & " Singapore time"
+			```
+		lineageTag: eebe1ef2-ac45-41b2-9439-7add84450009
+
+	measure 'Credit line' = ```
+			
+			        MAX ( 'Status'[credits] )
+			```
+		lineageTag: 14882c7e-c87f-4db2-b29c-e3cec8a2053f
+
+	column data_through
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 0ab9baa7-559f-4b6c-b2d3-122478e165e6
+		summarizeBy: none
+		sourceColumn: data_through
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column built_at_sgt
+		dataType: string
+		lineageTag: 956a5c1d-2577-452a-8ce4-128747c22ba0
+		summarizeBy: none
+		sourceColumn: built_at_sgt
+
+		annotation SummarizationSetBy = Automatic
+
+	column postings
+		dataType: int64
+		formatString: 0
+		lineageTag: 732a1e1f-6ac4-4839-af0e-07f24bacf355
+		summarizeBy: sum
+		sourceColumn: postings
+
+		annotation SummarizationSetBy = Automatic
+
+	column postings_waiting_for_ai
+		dataType: int64
+		formatString: 0
+		lineageTag: f634361f-78be-4ab7-997d-ca812541fb8c
+		summarizeBy: sum
+		sourceColumn: postings_waiting_for_ai
+
+		annotation SummarizationSetBy = Automatic
+
+	column credits
+		dataType: string
+		lineageTag: bcfcb7bc-a7ab-4a2d-8492-1047d7892d6d
+		summarizeBy: none
+		sourceColumn: credits
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Status = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Web.Contents(DataUrl, [RelativePath = "status.parquet"]))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

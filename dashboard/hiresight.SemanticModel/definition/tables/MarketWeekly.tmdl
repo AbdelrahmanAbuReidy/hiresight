@@ -1,0 +1,85 @@
+table MarketWeekly
+	lineageTag: b4397897-d472-435d-9616-5a21ec90f386
+
+	measure 'Keyword postings' = ```
+			
+			        SUM ( MarketWeekly[postings] )
+			```
+		formatString: 0
+		lineageTag: 6468d819-2ffd-49fe-99d0-2ad7fb977aaa
+
+	column week_start
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: e0826b4a-da01-41d0-b351-b2319736dba5
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column system_family
+		dataType: string
+		lineageTag: 79215980-7f56-4daa-896d-ac55e3550684
+		summarizeBy: none
+		sourceColumn: system_family
+
+		annotation SummarizationSetBy = Automatic
+
+	column ads
+		dataType: int64
+		formatString: 0
+		lineageTag: ed4644ef-429f-4bfe-a1da-a9a01d2a996c
+		summarizeBy: sum
+		sourceColumn: ads
+
+		annotation SummarizationSetBy = Automatic
+
+	column postings
+		dataType: int64
+		formatString: 0
+		lineageTag: 0a4bebd9-d516-4872-aad8-f19310b9dc0a
+		summarizeBy: sum
+		sourceColumn: postings
+
+		annotation SummarizationSetBy = Automatic
+
+	column hiring_companies
+		dataType: int64
+		formatString: 0
+		lineageTag: 9bbd6218-7f4d-4bd3-b292-50f499333df9
+		summarizeBy: sum
+		sourceColumn: hiring_companies
+
+		annotation SummarizationSetBy = Automatic
+
+	column postings_excl_known_sellers
+		dataType: int64
+		formatString: 0
+		lineageTag: d1bf55eb-394e-4c0a-bfa2-89e3e6bd7be0
+		summarizeBy: sum
+		sourceColumn: postings_excl_known_sellers
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_credit
+		dataType: string
+		lineageTag: c66348b6-4ce1-4bdb-a9e9-69d637a7be86
+		summarizeBy: none
+		sourceColumn: source_credit
+
+		annotation SummarizationSetBy = Automatic
+
+	partition MarketWeekly = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Web.Contents(DataUrl, [RelativePath = "market_weekly.parquet"]))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

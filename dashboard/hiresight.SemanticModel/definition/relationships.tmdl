@@ -1,0 +1,9 @@
+relationship AutoDetected_dfdf8ba1-ce6e-46b5-8528-d9eb8a8c6e68
+	crossFilteringBehavior: bothDirections
+	fromColumn: PostingSystems.posting_id
+	toColumn: Postings.posting_id
+
+relationship AutoDetected_de28e680-a831-4e03-a33d-41042875ce00
+	fromColumn: Postings.company_key
+	toColumn: Companies.company_key
+

@@ -1,0 +1,23 @@
+version: 2
+
+# The collector's own run log, written by collector/collect.py after every call. Read here
+# so analyses can tell a change in the market from a change in collection (Evaluation F6).
+
+sources:
+  - name: collector
+    description: What the collector did each run; never edited by dbt.
+    tables:
+      - name: runs
+        description: >
+          One row per run and search query: pages fetched, ads saved, and Adzuna's own count
+          of matching ads in the two-day window (total_matching). The control query
+          all_newest asks for every new ad on the board, so its total_matching measures the
+          board's overall volume, whatever the search terms.
+        config:
+          meta:
+            external_location: "read_csv('data/runs.csv', header = true)"
+        columns:
+          - name: run_date
+            data_tests: [not_null]
+          - name: query
+            data_tests: [not_null]

@@ -1,0 +1,30 @@
+version: 2
+
+# External datasets from data.gov.sg, downloaded monthly by pipeline/download_external.py
+# into data/external/. Never edited. Singapore Open Data Licence: free to use, including
+# commercially, with attribution wherever the data appears.
+#
+# Every column is read as text (all_varchar): the bronze models give each one its type
+# on purpose, rather than letting DuckDB guess from a sample of rows.
+
+sources:
+  - name: external
+    description: Official Singapore datasets used to describe companies and purchases.
+    tables:
+      - name: acra_detail
+        description: >
+          ACRA Information on Corporate Entities, 27 files split by the first letter of the
+          name: every ACRA-registered entity, live or deregistered, with legal name, status,
+          type, industry code (SSIC), number of officers, former names and auditors.
+          Government ministries and statutory boards are not ACRA entities and are absent.
+        config:
+          meta:
+            external_location: "read_csv('data/external/acra_detail_*.csv.gz', header = true, all_varchar = true, union_by_name = true)"
+
+      - name: gebiz_awards
+        description: >
+          Government procurement awards through GeBIZ, April 2021 to March 2026 (government
+          financial years; updated yearly). One row per award to a supplier.
+        config:
+          meta:
+            external_location: "read_csv('data/external/gebiz_awards.csv.gz', header = true, all_varchar = true)"
