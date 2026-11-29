@@ -1,0 +1,3 @@
+# Language bar on GitHub: count the dbt SQL, and do not read the Power Query file as Objective-C
+*.sql linguist-detectable=true
+*.m linguist-language=PowerQuery
