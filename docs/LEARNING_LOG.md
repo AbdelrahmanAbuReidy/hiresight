@@ -1929,3 +1929,18 @@ Python (requests, gzip, scikit-learn, pandas, joblib); SQL in DuckDB through dbt
 - **`BLANK()`:** DAX's "no value"; rows where every measure is blank are hidden. Note `"" = BLANK()` is true in a comparison, but `ISBLANK ( "" )` is false
 - **Cross-join:** every combination of two lists; here, every company with every posting
 - **Answer key:** expected results written before building, so a check cannot be bent to fit what was built
+
+## 30. Publishing from a private repository: allow-lists and scanning for real values
+
+**The problem.** A private repository often holds things that must never be public: raw data under licence, labels with personal text, API keys. Making it public exposes not just today's files but every past commit.
+
+**Three ideas that make publishing safe:**
+1. **Build, don't strip.** Instead of copying everything and deleting the private parts, copy only what is listed as safe (an **allow-list**). A new private file is then left out by default. A **deny-list** does the opposite: it leaks the first file nobody remembered to list.
+2. **Start a fresh history.** The public repository gets its own first commit. Rewriting the old history is possible, but one missed file means the leak is still there in a past commit.
+3. **Scan for the real values, not just shapes.** Secret scanners look for patterns such as `ghp_...`. That misses keys with no recognisable shape. Reading the actual secret values from the local credential files and searching every file for them is a stronger check. The same trick finds copied data: cut every ad description into overlapping 50-character pieces, and any longer passage copied into a document must contain one of them.
+
+**Glossary:**
+- **Allow-list:** a list of what is permitted; everything else is refused. Fails safe.
+- **Deny-list:** a list of what is forbidden; everything else is allowed. Fails open.
+- **Git history:** every past version of every file. Deleting a file today does not remove it from history.
+- **Shingles (n-grams of characters):** overlapping fixed-length pieces of text, used to detect copying.

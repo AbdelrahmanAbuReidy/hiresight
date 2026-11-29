@@ -1038,3 +1038,21 @@ For comparison on the same labels: keywords 7.7% precision; the own text model 1
 
 **Interview version:**
 > "In the first week live, I went through what a visitor would see. One government job filled three of the top four leads, because Adzuna had listed it under the wrong agency and two spellings of the right one. The fix was a small table of agency codes, since government job titles start with the hiring agency's code, plus a rule for names with the code in front. The part I'm proudest of is the check before committing: I listed every spelling the rule moved, and found it had merged DXC Technology into a company literally called Technology. One extra condition fixed it, and I kept the mistake in the log."
+
+## Step 39: The public repository, the final report, and the portfolio (29 Nov 2026)
+
+**What:**
+- **Two failed runs explained:** on 24 and 25 Nov a dashboard test stopped the run because Cloudflare retired the AI model (Qwen3 30B) on 20 Nov. Since then the AI labels nothing (3,256 postings waiting on 29 Nov) while the text model keeps scoring every ad, so the newest weeks show no AI picks. Recorded as a limitation; replacing the model is the next step
+- **Security audit of this private repository:** every file in all 232 commits (4,258 objects) searched for the real values of the Adzuna key, the Cloudflare token and the GitHub token, not just for key shapes. None was ever committed. The only match was the Adzuna App ID inside Adzuna's own ad links (`utm_source`), which is Adzuna's tracking for the link back, not a secret
+- **`tools/make_public.py`:** builds the public repository from an allow-list of paths, adds the public README, `.gitignore`, `.gitattributes` and an MIT licence for the code from `tools/public/`, then checks every text file for the secret values, key shapes, any 50 characters of any of 25,431 ad descriptions, private words (kept in a private list) and dashes. It refuses to finish on any hit. First run: only two dashes, in a line of code that removes dashes; now written as escape codes
+- **Kept private:** raw ads, the label files and AI answers (they hold ad text), the Adzuna samples, the job-search planning notes, the AI working notes and the practice folder. 299 of 2,675 tracked files are public
+- **`docs/REPORT.md`, the final report,** written from the logs: summary, business problem, data, preparation, modelling, evaluation, findings, deployment, limitations and next steps, with every figure from the evaluation documents or today's rebuild (dbt 218 of 218)
+- **Public repository `hiresight`,** created with a fresh history so no past commit can carry old data, GitHub Actions switched off there (the workflow needs keys only the private repository has), topics and the live link set
+- **Portfolio:** Hiresight added first under Featured Work, in the same format as the other projects, with a row in the "At a glance" table, and a "Latest project" line on the profile page
+
+**Why:** the project's end goal is a public, open-source tool, and a portfolio piece only counts if people can read it. Publishing raw Adzuna data would break the terms the permission rests on, so the public copy has to be provably clean, not clean by care.
+
+**Alternatives considered:** making this repository public after deleting private files (rejected: the history would still hold every raw ad and label); rewriting history with a filter tool (rejected: easy to miss a file, and the private history is worth keeping intact); a deny-list of private files (rejected: one forgotten new file leaks; an allow-list fails safe).
+
+**Interview version:**
+> "To publish the project I could not just flip the repository to public: its history holds every raw ad, and Adzuna's terms keep those private. So I wrote a script that builds a separate public repository from an allow-list of files and then scans the result for the real values of my keys and for any 50 characters copied from any of 25,000 ad descriptions. It refuses to finish if it finds anything. Before that I searched every object in all 232 commits for the keys themselves; none had ever been committed."
